@@ -12,7 +12,8 @@
 2. **LLM 呼び出しゼロの Lean 4 プリパス（`s_evolve/lean_prepass.py`）**：CPU 側で `exact?` → `grind` を先に実行。Lean 4.37+ の複数行 `Try this:` をパースし、証明本文中の `have ... := by` を壊さず定理宣言のみ固定して再検証します。
 3. **Markdown 数値表の自動監査（`s_evolve/table_audit.py`）**：科学記法（`1e-3`）・分数（`31/240`）・`\|` エスケープに対応したセル全体パーサ。欠測・ゼロ分母・曖昧列・範囲外をすべて行番号付きで報告し、不整合または未検証行があれば必ず `ok=False` を返します。
 4. **テンプレート固定 FunSearch（`s_evolve/bench_capset.py`, `s_evolve/pfr_funsearch.py`）**：群演算や構成ロジックを CPU 側に固定し、ローカル LLM には短い優先度/生成関数のみを書かせ、親プロセス側で決定論的に採点します。
-5. **条件付きドメイン分離バンク（`s_evolve/bank.py`）**：`condition`（適用条件）フィールド付きの JSONL 補題・反例ストア。古い記憶による誤否定を防ぐため自動コミットは既定 OFF です。
+5. **条件付きドメイン分離バンク＆案 C 実証人索引（`s_evolve/bank.py`）**：`condition`（適用条件）付きの JSONL 補題・反例ストアに加え、`version`・`supersedes`・`evidence_type`・`artifact_hash`・`replay_cmd` 付きの実証人索引（独立再生 7/7 PASS）。自動コミットは既定 OFF。
+6. **常駐 Lean 4.37 REPL＋8B QLoRA＆全材料エスカレーション（`s_evolve/lean_escalation.py`）**：Mathlib 一度読み込みの常駐 Lean 4.37 REPL＋4-bit MLX 8B タクティクエンジンに、非リーク全定義・先行補題渡し＋REPL エラー修復＋再帰 `sorry` 確定を組み合わせた 3 段証明パイプライン。
 
 ## 実測結果（Mac Studio M5 Max 128 GB・2026年12月）
 

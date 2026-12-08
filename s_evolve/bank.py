@@ -146,3 +146,34 @@ class KnowledgeBank:
             for i, r in enumerate(ces, 1):
                 parts.append(f"  {i}. [{r.get('problem')}] {r.get('false_claim')} -> 反例: {r.get('detail')[:600]}")
         return "\n".join(parts)
+
+    def add_verified_artifact(
+        self,
+        problem: str,
+        claim: str,
+        evidence_type: str,
+        source_path: str,
+        artifact_hash: str,
+        condition: str = "",
+        version: str = "v1",
+        supersedes: str = "",
+        replay_cmd: str = "",
+        is_counterexample: bool = False,
+        tags=None,
+    ):
+        """Option C deterministic external index entry with provenance & conflict tracking."""
+        rec = {
+            "problem": problem,
+            "claim" if not is_counterexample else "false_claim": claim.strip()[:1200],
+            "condition": (condition or "").strip()[:400],
+            "version": version,
+            "supersedes": supersedes,
+            "evidence_type": evidence_type,
+            "source_path": source_path,
+            "artifact_hash": artifact_hash,
+            "replay_cmd": replay_cmd,
+            "tags": tags or [],
+        }
+        target = self.ce_path if is_counterexample else self.lemmas_path
+        return self._append_unique(target, rec, f"{problem}::{version}::{artifact_hash}::{claim[:120]}")
+

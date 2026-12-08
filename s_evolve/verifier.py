@@ -6,6 +6,29 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def strip_lean_comments(code: str) -> str:
+    """Remove Lean 4 line comments (`-- ...`) and nested block comments (`/- ... -/`)."""
+    out = []
+    i, n = 0, len(code)
+    depth = 0
+    while i < n:
+        if depth == 0 and code[i : i + 2] == "--":
+            while i < n and code[i] != "\n":
+                i += 1
+        elif code[i : i + 2] == "/-":
+            depth += 1
+            i += 2
+        elif depth > 0 and code[i : i + 2] == "-/":
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0:
+                out.append(code[i])
+            i += 1
+    return "".join(out)
+
+
 FORBIDDEN_LEAN = re.compile(r"\b(sorry|admit|axiom|native_decide)\b")
 
 
@@ -75,7 +98,7 @@ def verify_lean(code, lab_dir=None, timeout_s=120):
         lab_dir = os.environ.get("S_EVOLVE_LEAN_DIR", str(Path.cwd()))
     if not code or not code.strip():
         return {"ok": False, "status": "NO_CODE", "rc": None, "stdout": "", "stderr": ""}
-    m = FORBIDDEN_LEAN.search(code)
+    m = FORBIDDEN_LEAN.search(strip_lean_comments(code))
     if m:
         return {
             "ok": False,
