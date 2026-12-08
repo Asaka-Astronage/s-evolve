@@ -20,7 +20,7 @@ Local server: `DeepSeek-V4.1-Flash-1017` (2.81 bpw EXL3 via `mlx-serve v26.12.1`
 
 | Module / Experiment | Baseline | S-EVOLVE | Key Finding (Exact Scope) |
 |---|---|---|---|
-| **Cap Set $\mathbb{F}_3^6$ Fair 180s Ablation (3 seeds)** | CPU Local Search Only (~23,350 evals/seed): median **`82`** / max **`82`** *(5D$\times\{0,1\}$ product = `90`, max = `112`)* | Async CPU + Batch FunSearch (5 funcs/call): **median `96` (+14) / max `112` (exact theoretical optimum!)** | All 3 seeds beat CPU (`96 / 84 / 112`, all `valid=True`); `96` reached in Call 1 (49.8s, 4-line pure greedy) & `112` in Call 2 (94.3s); 142,880-triple verifier in `verify_capset_96.py` |
+| **Cap Set $\mathbb{F}_3^6$, 180s search budget (3 seeds)** | CPU Local Search Only (~23,350 evals/seed): median **`82`** / max **`82`** *(5D$\times\{0,1\}$ product = `90`, max = `112`)* | Async CPU + Batch FunSearch (5 funcs/call): **median `96` (+14) / max `112` (exact theoretical optimum!)** | Per-seed scores were 96 (pure greedy), 84 (background CPU) and 112 (after polishing). [Coordinates, independent check and per-seed results](data/capset_benchmark.md) |
 | **Lean 4 12-Problem Suite** (`lean4:v4.37.0-rc1`) | 4 / 12 (1-shot) | **9 / 12** (+5) | 7 solved by `exact?` prepass (**0 LLM calls**, 2.7–5.9 s each) + 2 already solved 1-shot; retry loop added 0 |
 | **Markdown Table Audit** (`table_audit.py`) | Manual review | **3 discrepancy alerts** across 5 checks on 8 unseen research tasks | Separate column-consistency script verified 253 rows in PFR Round 6 (0 discrepancies) |
 | **$\zeta(7)$ Configuration FunSearch** (real research) | `+30.85` (human P2, $z=6$) / `+28.37` (random, 600 evals) | **`+11.47`** (Gen 3; cumulative 600+0+600 model evals, 69–81 s/gen) | Found $z=0$ within prompted range `z=0..12` (random top `z=4` also shown); log-det sum verified to 10 digits by independent 80-digit code; 0 beat Fauzan |
@@ -46,6 +46,9 @@ python3 -m unittest discover -s tests -v
 
 # 2. Independently verify the 96-point 4-line pure-greedy Cap Set in F_3^6 (0 LLM calls, 142,880 triples checked)
 python3 s_evolve/verify_capset_96.py
+
+# Reconstruct the known 112-point optimum and check all 227,920 triples.
+python3 s_evolve/verify_capset_112.py --replay
 
 # 3. Run Cap Set F_3^6 CPU baseline (or omit --baseline-only with a local OpenAI-compatible server)
 python3 s_evolve/bench_capset.py --n 6 --baseline-only

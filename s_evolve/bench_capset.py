@@ -7,8 +7,8 @@ Lesson from PFR Round 6 & zeta(7):
   Each candidate is executed in an isolated subprocess (`python -I`) with
   strict static AST checks, then evaluated deterministically on F_3^n.
 
-Known optimal cap set sizes:
-  n=4: 20 | n=5: 45 | n=6: 112 | n=7: 236 | n=8: 512
+Proved maxima: n=4: 20 | n=5: 45 | n=6: 112
+Published constructions giving lower bounds: n=7: 236 | n=8: 512
 
 Usage:
   # CPU baseline only (no LLM needed):
@@ -35,7 +35,8 @@ try:
 except ImportError:
     from s_evolve.verifier import extract_code_block
 
-KNOWN_MAX = {4: 20, 5: 45, 6: 112, 7: 236, 8: 512}
+KNOWN_MAX = {4: 20, 5: 45, 6: 112}
+CONSTRUCTION_LOWER_BOUND = {7: 236, 8: 512}
 FORBIDDEN_AST = (ast.Import, ast.ImportFrom)
 FORBIDDEN_NAMES = {"open", "exec", "eval", "compile", "__import__", "os", "sys", "subprocess", "Path"}
 
@@ -154,6 +155,7 @@ def run_baselines(n: int, n_random: int = 100, seed: int = 42) -> dict:
     return {
         "n": n,
         "known_max": KNOWN_MAX.get(n),
+        "construction_lower_bound": CONSTRUCTION_LOWER_BOUND.get(n),
         "random_trials": n_random,
         "random_mean": round(sum(rand_sizes) / len(rand_sizes), 2),
         "random_best": max(rand_sizes),
@@ -196,7 +198,13 @@ def main():
     args = ap.parse_args()
 
     base = run_baselines(args.n, n_random=args.random_trials)
-    print(f"=== Cap Set F_3^{args.n} Baseline (known max = {base['known_max']}) ===", flush=True)
+    if base["known_max"] is not None:
+        reference = f"known maximum = {base['known_max']}"
+    elif base["construction_lower_bound"] is not None:
+        reference = f"construction lower bound = {base['construction_lower_bound']}"
+    else:
+        reference = "no reference size listed"
+    print(f"=== Cap Set F_3^{args.n} Baseline ({reference}) ===", flush=True)
     print(json.dumps(base, indent=2), flush=True)
     if args.baseline_only:
         return
@@ -220,7 +228,7 @@ def main():
         archive.sort(key=lambda x: -x["size"])
         top2 = archive[:2]
         prompt = (
-            f"We are solving the Cap Set problem in F_3^{args.n} (known maximum = {KNOWN_MAX.get(args.n)}).\n"
+            f"We are solving the Cap Set problem in F_3^{args.n} ({reference}).\n"
             f"A greedy builder sorts all {3**args.n} vectors in F_3^{args.n} by descending `priority(el)` and adds each vector that forms no 3-term arithmetic progression (x+y+z=0 mod 3) with already chosen vectors.\n\n"
             f"Current best functions:\n"
             + "\n\n".join(f"# Score: {item['size']}\n```python\n{item['code']}\n```" for item in top2)
@@ -258,7 +266,7 @@ def main():
     out_path = Path(f"runs/capset_n{args.n}_{ts}.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\n=== DONE Cap Set F_3^{args.n}: random_best={base['random_best']} -> funsearch_best={best['size']} (known max={base['known_max']}) ===")
+    print(f"\n=== DONE Cap Set F_3^{args.n}: random_best={base['random_best']} -> funsearch_best={best['size']} ({reference}) ===")
     print(f"Saved: {out_path}")
 
 if __name__ == "__main__":
