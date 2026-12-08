@@ -21,3 +21,12 @@ All 15 theorems are extracted from real research Lean 4.37 files (`LemmaE.lean`,
   1. **Stage 1 (≤15s, free)**: CPU tactics + 8B QLoRA persistent REPL BFS (strong on standard Mathlib vocabulary: **17 / 24** unseen theorems, **11 / 12** dev suite).
   2. **Stage 2 (≤3 min, free)**: DeepSeek with full non-leaking local definitions & preceding lemma signatures + REPL error-driven repair (handles custom-definition theorems up to ~36 lines).
   3. **Stage 3 (escalation)**: Decompose >40-line master theorems into modular sub-lemmas with a frontier model or human mathematician, then feed the sub-lemmas back into Stages 1–2.
+
+## Field-Tested Capability Boundary (Local 2.81bpw DeepSeek + 8B QLoRA)
+
+| Category | Tasks | Field Evidence |
+| :--- | :--- | :--- |
+| **Strong (Zero-API Workhorse)** | Discrete/combinatorial FunSearch, ≤36-line Lean 4 lemmas, short symbolic checks, table auditing | Cap Set $\mathbb{F}_3^6$ `96` median / `112` optimum; Real-research Lean `11/12` (≤36 lines); `table_audit.py` 116-row PASS |
+| **Marginal** | Smooth unimodal continuous parameter optimization | Matched by identical-budget CPU local search (0 extra gain in field PFR / $\zeta(7)$ runs) |
+| **Escalate to Frontier / Human** | Long standalone complex implementations (>150 min), >40-line master Lean theorems, new conceptual frameworks | Standalone evaluator re-implementation failed after 150 min; >40-line theorems (`48–232` lines) require decomposition |
+
