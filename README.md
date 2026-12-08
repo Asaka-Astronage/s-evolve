@@ -51,6 +51,12 @@ python3 s_evolve/verify_capset_96.py
 python3 s_evolve/bench_capset.py --n 6 --baseline-only
 ```
 
+## Open Math Research Dataset (`data/`)
+
+The repository includes the **mathematics-only** distilled knowledge bank used in our experiments (strictly excluding all finance/trading data):
+- `data/math_verified_lemmas.jsonl` (**59 entries**): verified lemmas, reductions, and numerical checks across Integer PFR, $\zeta(7)$, Frankl, and Erdős–Turán.
+- `data/math_counterexamples.jsonl` (**114 entries**): falsified conjectures, errata, and graveyard dead-ends.
+
 ## License
 
 The `s_evolve` core code in this repository is released under the **MIT License** (`LICENSE`).

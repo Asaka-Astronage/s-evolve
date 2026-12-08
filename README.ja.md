@@ -51,6 +51,12 @@ python3 s_evolve/verify_capset_96.py
 python3 s_evolve/bench_capset.py --n 6 --baseline-only
 ```
 
+## 公開数学研究データセット（`data/`）
+
+実験に使用した知識バンクのうち、**数学研究データのみ**（金融・トレード関連は完全に除外）を同梱しています：
+- `data/math_verified_lemmas.jsonl`（**59 件**）：Integer PFR・$\zeta(7)$・Frankl・Erdős–Turán に関する検証済み補題・帰着・数値確認。
+- `data/math_counterexamples.jsonl`（**114 件**）：棄却された予想・誤り・墓場（dead-end）の記録。
+
 ## ライセンス
 
 本リポジトリの `s_evolve` コアコードは **MIT ライセンス**（`LICENSE`）で公開しています。
